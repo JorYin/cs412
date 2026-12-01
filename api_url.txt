@@ -1,1 +1,1 @@
-https://cs-webapps.bu.edu/jordany/dadjokes/api/
+https://cs-webapps.bu.edu/jordany/mini_insta/api/profile/1/posts
