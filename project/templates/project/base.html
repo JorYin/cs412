@@ -1,0 +1,28 @@
+<!-- File: base.html
+Author: Jordan Yin (jordany@bu.edu), 12/2/2026
+Description: -->
+
+{% load static %}
+<html>
+    <head>
+        <title>Cafe</title>
+        <link rel="stylesheet" href="{% static 'mini_insta_styles.css' %}">
+    </head>
+    <body>
+        <h1><a href="{% url 'project_home' %}">Cafe</a></h1>
+        <nav>
+            {% if user.is_authenticated %}
+                Logged in: {{ user.username }}
+                <form method="post" action="{% url 'project_logout' %}">
+                    {% csrf_token %}
+                    <button type="submit">Logout</button>
+                </form>
+            {% else %}
+                <a href="{% url 'project_login' %}">Login</a>
+                <a href="{% url 'project_create_profile' %}">Create Profile</a>
+            {% endif %}
+        </nav>
+        {% block content %}
+        {% endblock %}   
+    </body>
+</html>

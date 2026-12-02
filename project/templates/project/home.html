@@ -1,0 +1,15 @@
+<!-- File: home.html
+Author: Jordan Yin (jordany@bu.edu), 12/2/2026
+Description: Landing page shown after login or account creation. -->
+
+{% extends 'project/base.html' %}
+
+{% block content %}
+  {% if user.is_authenticated %}
+    <h1>Welcome, {{ user.username }}.</h1>
+    <p>You are logged in.</p>
+  {% else %}
+    <h1>Welcome to Cafe.</h1>
+    <p>Log in or create a profile to get started.</p>
+  {% endif %}
+{% endblock %}

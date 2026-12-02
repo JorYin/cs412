@@ -1,0 +1,10 @@
+<!-- File: logged_out.html
+Author: Jordan Yin (jordany@bu.edu), 12/2/2026
+Description: -->
+
+{% extends 'project/base.html' %}
+
+{% block content %}
+  <h1>You have been logged out.</h1>
+  <p><a href="{% url 'project_login' %}">Log in again</a></p>
+{% endblock %}

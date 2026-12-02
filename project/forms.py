@@ -1,0 +1,32 @@
+# File: forms.py
+# Author: Jordan Yin (jordany@bu.edu), 12/2/2026
+# Description: Forms for creating and updating user profiles in project.
+
+from django import forms
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.models import User
+from .models import Profile
+
+
+class CreateUserForm(UserCreationForm):
+    """Collect username and password for a new Django User."""
+
+    class Meta(UserCreationForm.Meta):
+        model = User
+        fields = ["username"]
+
+
+class CreateProfileForm(forms.ModelForm):
+    """Collect app-specific profile fields for a new Profile."""
+
+    class Meta:
+        model = Profile
+        fields = ["bio", "profile_picture"]
+
+
+class UpdateProfileForm(forms.ModelForm):
+    """Update bio and profile picture for an existing Profile."""
+
+    class Meta:
+        model = Profile
+        fields = ["bio", "profile_picture"]

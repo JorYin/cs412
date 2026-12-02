@@ -8,7 +8,7 @@ from django.contrib.auth.models import User
 class Profile(models.Model):
     '''Extend Django's built-in User with app-specific profile data.'''
 
-    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="project_profiles")
     bio = models.TextField(blank=True)
     profile_picture = models.URLField(blank=True)
 
