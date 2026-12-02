@@ -5,6 +5,25 @@
 from django.db import models
 from django.contrib.auth.models import User
 
+class Profile(models.Model):
+    '''Extend Django's built-in User with app-specific profile data.'''
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    bio = models.TextField(blank=True)
+    profile_picture = models.URLField(blank=True)
+
+    def __str__(self):
+        '''Return a string representation of this Profile object.'''
+        return f"Profile for {self.user.username}"
+
+    def get_saved_spots(self):
+        '''Return UserSavedSpot objects for this profile, alpha sort by study spot.'''
+        return UserSavedSpot.objects.filter(profile=self).order_by("study_spot")
+
+    def get_rankings(self):
+        '''Return this profile's rankings ordered from highest score to lowest.'''
+        return UserRanking.objects.filter(profile=self).order_by("-score")
+
 class Tag(models.Model):
     '''Encapsulate a filterable tag for a StudySpot (e.g., free entry, outlets).'''
 
@@ -14,7 +33,6 @@ class Tag(models.Model):
         '''Return a string representation of this Tag object.'''
         return self.name
 
-
 class StudySpot(models.Model):
     '''Encapsulate a study location in the crowdsourced directory.'''
 
@@ -23,36 +41,31 @@ class StudySpot(models.Model):
     google_maps_url = models.TextField(blank=False)
     tags = models.ManyToManyField(Tag, related_name="study_spots", blank=True)
     overall_score = models.FloatField(default=10.0)
-    image = models.ImageField(blank=True)
+    image = models.URLField(blank=True)
+
     def __str__(self):
         '''Return a string representation of this StudySpot object.'''
-        tag_names = ", ".join(self.tags.values_list("name", flat=True))
-        if tag_names:
-            return f"{self.name} [{tag_names}]"
         return self.name
-
 
 class UserRanking(models.Model):
     '''Encapsulate a user's ranking and score for a visited StudySpot.'''
 
-    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    profile = models.ForeignKey(Profile, on_delete=models.CASCADE)
     study_spot = models.ForeignKey(StudySpot, on_delete=models.CASCADE)
-    rank_position = models.IntegerField()
     score = models.FloatField()
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         '''Return a string representation of this Ranking object.'''
-        return f"{self.user.username}: #{self.rank_position} {self.study_spot.name} ({self.score})"
-
+        return f"{self.profile.user.username}: {self.study_spot.name} ({self.score})"
 
 class UserSavedSpot(models.Model):
     '''Encapsulate a StudySpot saved to a user's personal list.'''
 
-    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    profile = models.ForeignKey(Profile, on_delete=models.CASCADE)
     study_spot = models.ForeignKey(StudySpot, on_delete=models.CASCADE)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         '''Return a string representation of this SavedSpot object.'''
-        return f"{self.user.username} saved {self.study_spot.name}"
+        return f"{self.profile.user.username} saved {self.study_spot.name}"
