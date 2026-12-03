@@ -18,4 +18,5 @@ urlpatterns = [
   path('create_profile/', CreateProfileView.as_view(), name='project_create_profile'),
 
   # Protected URLs that require login
+  path('search/', SearchView.as_view(), name='project_search'),
 ]

@@ -1,0 +1,52 @@
+<!-- File: search.html
+Author: Jordan Yin (jordany@bu.edu), 12/3/2026
+Description: Search for study spots by name and filter by tags. -->
+
+{% extends 'project/base.html' %}
+
+{% block content %}
+  <h1>Search Study Spots</h1>
+
+  <form method="get" action="{% url 'project_search' %}">
+    <label for="query">Name</label>
+    <input id="query" type="text" name="query">
+
+    <fieldset>
+      <legend>Tags</legend>
+      {% for tag in tags %}
+        <label>
+          <input
+            type="checkbox"
+            name="tags"
+            value="{{ tag.pk }}"
+          >
+          {{ tag.name }}
+        </label>
+      {% empty %}
+        <p>No tags are available.</p>
+      {% endfor %}
+    </fieldset>
+
+    <button type="submit">Search</button>
+  </form>
+
+  {% if query or selected_tags %}
+    <h2>Search results</h2>
+    {% for study_spot in object_list %}
+      <article>
+        <h3>{{ study_spot.name }}</h3>
+        <p>{{ study_spot.address }}</p>
+        {% if study_spot.tags.all %}
+          <p>
+            Tags:
+            {% for tag in study_spot.tags.all %}
+              {{ tag.name }}{% if not forloop.last %}, {% endif %}
+            {% endfor %}
+          </p>
+        {% endif %}
+      </article>
+    {% empty %}
+      <p>No study spots found.</p>
+    {% endfor %}
+  {% endif %}
+{% endblock %}

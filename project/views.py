@@ -16,11 +16,13 @@ from django.contrib.auth import authenticate
 from django.core.exceptions import PermissionDenied
 from django.contrib.auth.models import User
 
+# Shared View Classes
 class LoginRequiredView(LoginRequiredMixin, ListView):
     """View that requires the user to be logged in."""
     def get_login_url(self):
         return reverse('project_login')
 
+# Create Profile View
 class CreateProfileView(CreateView):
   """Create a Django User and its associated Profile."""
 
@@ -56,3 +58,52 @@ class CreateProfileView(CreateView):
   def get_success_url(self):
       """Send a newly registered user to the project home page."""
       return reverse('project_home')
+
+# Search Page View
+class SearchView(LoginRequiredView, ListView):
+  """Search study spot by names and filter by tags"""
+  
+  model = StudySpot
+  template_name = 'project/search.html'
+    
+  def dispatch(self, request, *args, **kwargs):
+    """Display the search form until a query or tag filter is submitted."""
+
+    query = self.request.GET.get('query')
+    selected_tags = request.GET.getlist('tags')
+
+    if query is None and not selected_tags:
+      return render(
+          request,
+          'project/search.html',
+          {'tags': Tag.objects.all()}
+      )
+      
+    return super().dispatch(request, *args, **kwargs)
+    
+  def get_queryset(self):
+    """Return study spots matching the name query and selected tags."""
+
+    queryset = StudySpot.objects.all()
+    query = self.request.GET.get('query').strip()
+    selected_tags = self.request.GET.getlist('tags')
+
+    if query:
+      queryset = queryset.filter(name__contains=query)
+
+    if selected_tags:
+      queryset = queryset.filter(tags__in=selected_tags).distinct()
+
+    return queryset
+    
+  def get_context_data(self, **kwargs):
+    """Add the tags to the context."""
+    
+    query = self.request.GET.get('query').strip()
+    available_tags = Tag.objects.all()
+    
+    context = super().get_context_data(**kwargs)
+    context['tags'] = available_tags
+    context['query'] = query
+
+    return context
