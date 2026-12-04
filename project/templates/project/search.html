@@ -9,7 +9,7 @@ Description: Search for study spots by name and filter by tags. -->
 
   <form method="get" action="{% url 'project_search' %}">
     <label for="query">Name</label>
-    <input id="query" type="text" name="query">
+    <input id="query" type="text" name="query" value="{{ query|default:'' }}">
 
     <fieldset>
       <legend>Tags</legend>
@@ -27,15 +27,25 @@ Description: Search for study spots by name and filter by tags. -->
       {% endfor %}
     </fieldset>
 
-    <button type="submit">Search</button>
+    {% if user.is_authenticated %}
+      <button type="submit">Search</button>
+    {% else %}
+      <p>Please <a href="{% url 'project_login' %}">log in</a> to search for study spots.</p>
+      <button type="submit" disabled>Search</button>
+    {% endif %}
   </form>
 
-  {% if query or selected_tags %}
+  {% if query or request.GET.tags %}
     <h2>Search results</h2>
     {% for study_spot in object_list %}
       <article>
-        <h3>{{ study_spot.name }}</h3>
+        <h3>
+          <a href="{% url 'study_spot_detail' study_spot.pk %}">
+            {{ study_spot.name }}
+          </a>
+        </h3>
         <p>{{ study_spot.address }}</p>
+        <p>Overall score: {{ study_spot.overall_score }}</p>
         {% if study_spot.tags.all %}
           <p>
             Tags:

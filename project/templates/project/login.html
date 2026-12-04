@@ -12,7 +12,7 @@ Description: -->
     {% if request.GET.next %}
         <input type="hidden" name="next" value="{{ request.GET.next }}">
     {% else %}
-        <input type="hidden" name="next" value="{% url 'project_home' %}">
+        <input type="hidden" name="next" value="{% url 'project_search' %}">
     {% endif %}
     <input type="submit" value="Login">
 </form>

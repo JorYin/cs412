@@ -1,0 +1,11 @@
+{% extends 'project/base.html' %}
+
+{% block content %}
+  <h2>Delete rating for {{ user_ranking.study_spot.name }}?</h2>
+  <p>Your score: {{ user_ranking.score }}</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit">Delete rating</button>
+  </form>
+  <a href="{% url 'study_spot_detail' user_ranking.study_spot_id %}">Cancel</a>
+{% endblock %}

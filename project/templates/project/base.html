@@ -9,10 +9,12 @@ Description: -->
         <link rel="stylesheet" href="{% static 'mini_insta_styles.css' %}">
     </head>
     <body>
-        <h1><a href="{% url 'project_home' %}">Cafe</a></h1>
+        <h1><a href="{% url 'project_search' %}">Cafe</a></h1>
         <nav>
             {% if user.is_authenticated %}
                 Logged in: {{ user.username }}
+                <a href="{% url 'project_search' %}">Search</a>
+                <a href="{% url 'project_profile' %}">My Profile</a>
                 <form method="post" action="{% url 'project_logout' %}">
                     {% csrf_token %}
                     <button type="submit">Logout</button>

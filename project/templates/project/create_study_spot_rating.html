@@ -1,0 +1,11 @@
+{% extends 'project/base.html' %}
+
+{% block content %}
+  <h2>Rate {{ study_spot.name }}</h2>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Submit rating</button>
+  </form>
+  <a href="{% url 'study_spot_detail' study_spot.pk %}">Cancel</a>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends 'project/base.html' %}
+
+{% block content %}
+  <h1>{{ profile.user.username }}'s Profile</h1>
+
+  {% if profile.profile_picture %}
+    <img
+      src="{{ profile.profile_picture }}"
+      alt="{{ profile.user.username }}'s profile picture"
+    >
+  {% endif %}
+
+  {% if profile.bio %}
+    <p>{{ profile.bio }}</p>
+  {% else %}
+    <p>No bio added yet.</p>
+  {% endif %}
+
+  <h2>Saved study spots</h2>
+  {% for saved_spot in profile.get_saved_spots %}
+    <p>
+      <a href="{% url 'study_spot_detail' saved_spot.study_spot.pk %}">
+        {{ saved_spot.study_spot.name }}
+      </a>
+    </p>
+  {% empty %}
+    <p>You haven't saved any study spots yet.</p>
+  {% endfor %}
+
+  <h2>Your ratings</h2>
+  {% for rating in profile.get_rankings %}
+    <p>
+      <a href="{% url 'study_spot_detail' rating.study_spot.pk %}">
+        {{ rating.study_spot.name }}
+      </a>
+      - Your score: {{ rating.score }}
+    </p>
+  {% empty %}
+    <p>You haven't rated any study spots yet.</p>
+  {% endfor %}
+{% endblock %}

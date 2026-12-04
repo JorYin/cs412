@@ -5,8 +5,7 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
-from .models import Profile
-
+from .models import *
 
 class CreateUserForm(UserCreationForm):
     """Collect username and password for a new Django User."""
@@ -15,7 +14,6 @@ class CreateUserForm(UserCreationForm):
         model = User
         fields = ["username"]
 
-
 class CreateProfileForm(forms.ModelForm):
     """Collect app-specific profile fields for a new Profile."""
 
@@ -23,10 +21,16 @@ class CreateProfileForm(forms.ModelForm):
         model = Profile
         fields = ["bio", "profile_picture"]
 
-
 class UpdateProfileForm(forms.ModelForm):
     """Update bio and profile picture for an existing Profile."""
 
     class Meta:
         model = Profile
         fields = ["bio", "profile_picture"]
+
+class CreateRatingForm(forms.ModelForm):
+    """Collect rating specific fields for new rating"""
+
+    class Meta:
+        model = UserRanking
+        fields = ["score"]

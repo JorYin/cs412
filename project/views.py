@@ -1,4 +1,4 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 
 # Generic Imports
 from django.views.generic import DetailView, ListView, CreateView, UpdateView, DeleteView, TemplateView
@@ -16,8 +16,23 @@ from django.contrib.auth import authenticate
 from django.core.exceptions import PermissionDenied
 from django.contrib.auth.models import User
 
+def update_study_spot_score(study_spot):
+  """Recalculate a study spot's score from its user ratings."""
+  ratings = list(
+    UserRanking.objects.filter(
+      study_spot=study_spot
+    ).values_list('score', flat=True)
+  )
+  
+  if len(ratings) == 0:
+    study_spot.overall_score = 0
+  else:
+    study_spot.overall_score = sum(ratings) / len(ratings)
+  
+  study_spot.save(update_fields=['overall_score'])
+
 # Shared View Classes
-class LoginRequiredView(LoginRequiredMixin, ListView):
+class ProjectLoginRequiredMixin(LoginRequiredMixin):
     """View that requires the user to be logged in."""
     def get_login_url(self):
         return reverse('project_login')
@@ -56,11 +71,11 @@ class CreateProfileView(CreateView):
     return super().form_valid(form)
   
   def get_success_url(self):
-      """Send a newly registered user to the project home page."""
-      return reverse('project_home')
+      """Send a newly registered user to the study spot search page."""
+      return reverse('project_search')
 
 # Search Page View
-class SearchView(LoginRequiredView, ListView):
+class SearchView(ProjectLoginRequiredMixin, ListView):
   """Search study spot by names and filter by tags"""
   
   model = StudySpot
@@ -107,3 +122,97 @@ class SearchView(LoginRequiredView, ListView):
     context['query'] = query
 
     return context
+  
+# Detailed view for cafe
+class StudySpotDetailView(DetailView):
+  """Display the details of a study spot."""
+  
+  model = StudySpot
+  template_name = 'project/study_spot.html'
+  context_object_name = 'study_spot'
+
+# Delete rating
+class DeleteStudySpotRatingView(ProjectLoginRequiredMixin, DeleteView):
+  """Confirm and delete the current user's rating for a study spot."""
+
+  model = UserRanking
+  template_name = 'project/delete_study_spot_rating.html'
+  context_object_name = 'user_ranking'
+
+  def get_queryset(self):
+    return super().get_queryset().filter(
+      study_spot_id=self.kwargs['study_spot_pk'],
+      profile__user=self.request.user,
+    )
+
+  def form_valid(self, form):
+    study_spot = self.object.study_spot
+    response = super().form_valid(form)
+    update_study_spot_score(study_spot)
+    return response
+
+  def get_success_url(self):
+    return reverse(
+      'study_spot_detail',
+      kwargs={'pk': self.object.study_spot_id},
+    )
+
+# Create rating
+class CreateStudySpotRatingView(ProjectLoginRequiredMixin, CreateView):
+  """Create a rating for a study spot as the logged-in user."""
+
+  form_class = CreateRatingForm
+  template_name = 'project/create_study_spot_rating.html'
+  
+  # Don't want someone to be able to rate more than once
+  def dispatch(self, request, *args, **kwargs):
+    pk = self.kwargs['study_spot_pk']
+    self.study_spot = StudySpot.objects.get(pk=pk)
+    self.profile = Profile.objects.get(user=self.request.user)
+
+    # Check if this profile has already rated this study spot
+    already_rated = UserRanking.objects.filter(
+        study_spot=self.study_spot,
+        profile=self.profile
+    ).exists()
+
+    if already_rated:
+      return redirect('study_spot_detail', pk=self.study_spot.pk)
+
+    return super().dispatch(request, *args, **kwargs)
+
+  def get_context_data(self, **kwargs):
+    context = super().get_context_data(**kwargs)
+    pk = self.kwargs['study_spot_pk']
+    context['study_spot'] = StudySpot.objects.get(pk=pk)
+    return context
+
+  def form_valid(self, form):
+    pk = self.kwargs['study_spot_pk']
+    form.instance.study_spot = StudySpot.objects.get(pk=pk)
+    form.instance.profile = Profile.objects.get(user=self.request.user)
+    response = super().form_valid(form)
+    update_study_spot_score(self.object.study_spot)
+    return response
+
+  def get_success_url(self):
+    return reverse(
+      'study_spot_detail',
+      kwargs={'pk': self.object.study_spot_id},
+    )
+
+# Profile detailed view
+class ProfileDetailViewAuth(ProjectLoginRequiredMixin, DetailView):
+  """Display detailed information for one user profile."""
+  
+  model = Profile
+  template_name = 'project/show_profile.html'
+  context_object_name = 'profile'
+
+  def get_object(self):
+    """Return the profile associated with the currently logged-in user."""
+    return Profile.objects.get(user=self.request.user)
+
+# Update profile
+
+# Leaderboard
