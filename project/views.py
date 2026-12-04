@@ -1,6 +1,7 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import get_object_or_404, render, redirect
 
 # Generic Imports
+from django.views import View
 from django.views.generic import DetailView, ListView, CreateView, UpdateView, DeleteView
 from django.urls import reverse
 
@@ -32,7 +33,7 @@ def update_study_spot_score(study_spot):
 class ProjectLoginRequiredMixin(LoginRequiredMixin):
     """View that requires the user to be logged in."""
     def get_login_url(self):
-        return reverse('project_login')
+        return redirect('project_login')
 
 # Create Profile View
 class CreateProfileView(CreateView):
@@ -91,6 +92,7 @@ class SearchView(ProjectLoginRequiredMixin, ListView):
           {
             'tags': Tag.objects.all(),
             'query': "",
+            'selected_tags': [],
           }
       )
       
@@ -120,6 +122,7 @@ class SearchView(ProjectLoginRequiredMixin, ListView):
     context = super().get_context_data(**kwargs)
     context['tags'] = available_tags
     context['query'] = query
+    context['selected_tags'] = self.request.GET.getlist('tags')
 
     return context
   
@@ -134,6 +137,21 @@ class StudySpotDetailView(DetailView):
   def get_context_data(self, **kwargs):
     context = super().get_context_data(**kwargs)
     context["ratings"] = UserRanking.objects.filter(study_spot=self.object)
+    context["is_rated"] = False
+    
+    if self.request.user.is_authenticated:
+      logged_in_profile = Profile.objects.get(user=self.request.user)
+      context["is_rated"] = UserRanking.objects.filter(
+        study_spot=self.object,
+        profile=logged_in_profile,
+      ).exists()
+
+      # Match both the displayed post and the logged-in profile.
+      context['is_saved'] = UserSavedSpot.objects.filter(
+        profile=logged_in_profile,
+        study_spot=self.object,
+      ).exists()
+    
     return context
 
 # Delete rating
@@ -143,6 +161,16 @@ class DeleteStudySpotRatingView(ProjectLoginRequiredMixin, DeleteView):
   model = UserRanking
   template_name = 'project/delete_study_spot_rating.html'
   context_object_name = 'user_ranking'
+
+  def dispatch(self, request, *args, **kwargs):
+    if not request.user.is_authenticated:
+      return self.handle_no_permission()
+
+    study_spot = StudySpot.objects.get(pk=kwargs['study_spot_pk'])
+    if not self.get_queryset().filter(pk=kwargs['pk']).exists():
+      return redirect('study_spot_detail', pk=study_spot.pk)
+
+    return super().dispatch(request, *args, **kwargs)
 
   def get_queryset(self):
     return super().get_queryset().filter(
@@ -171,6 +199,9 @@ class CreateStudySpotRatingView(ProjectLoginRequiredMixin, CreateView):
   
   # Don't want someone to be able to rate more than once
   def dispatch(self, request, *args, **kwargs):
+    if not request.user.is_authenticated:
+      return redirect('project_login')
+
     pk = self.kwargs['study_spot_pk']
     self.study_spot = StudySpot.objects.get(pk=pk)
     self.profile = Profile.objects.get(user=self.request.user)
@@ -205,6 +236,28 @@ class CreateStudySpotRatingView(ProjectLoginRequiredMixin, CreateView):
       'study_spot_detail',
       kwargs={'pk': self.object.study_spot_id},
     )
+    
+# Save or unsave a study spot
+class SaveStudySpotView(ProjectLoginRequiredMixin, View):
+  """Toggle whether the current user's profile has saved a study spot."""
+
+  def post(self, request, study_spot_pk):
+    study_spot = get_object_or_404(StudySpot, pk=study_spot_pk)
+    profile = Profile.objects.get(user=request.user)
+    saved_spots = UserSavedSpot.objects.filter(
+      profile=profile,
+      study_spot=study_spot,
+    )
+
+    if saved_spots.exists():
+      saved_spots.delete()
+    else:
+      UserSavedSpot.objects.create(
+        profile=profile,
+        study_spot=study_spot,
+      )
+
+    return redirect('study_spot_detail', pk=study_spot.pk)
 
 # Profile detailed view
 class ProfileDetailViewAuth(ProjectLoginRequiredMixin, DetailView):

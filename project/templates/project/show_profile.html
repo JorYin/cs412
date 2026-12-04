@@ -1,27 +1,31 @@
 {% extends 'project/base.html' %}
 
 {% block content %}
-  <h1>{{ profile.user.username }}'s Profile</h1>
+  <section class="profile-overview" aria-label="Profile overview">
+    {% if profile.profile_picture %}
+      <img
+        class="profile-avatar"
+        src="{{ profile.profile_picture }}"
+        alt="{{ profile.user.username }}'s profile picture"
+      >
+    {% else %}
+      <img
+        class="profile-avatar"
+        src="https://i.pinimg.com/736x/15/0f/a8/150fa8800b0a0d5633abc1d1c4db3d87.jpg"
+        alt="Default profile picture"
+      >
+    {% endif %}
 
-  {% if profile.profile_picture %}
-    <img
-      src="{{ profile.profile_picture }}"
-      alt="{{ profile.user.username }}'s profile picture"
-    >
-  {% else %}
-    <img
-      src="https://i.pinimg.com/736x/15/0f/a8/150fa8800b0a0d5633abc1d1c4db3d87.jpg"
-      alt="Default profile picture"
-    >
-  {% endif %}
-
-  {% if profile.bio %}
-    <p>{{ profile.bio }}</p>
-  {% else %}
-    <p>No bio added yet.</p>
-  {% endif %}
-
-  <p><a href="{% url 'project_update_profile' %}">Edit profile</a></p>
+    <h1 class="profile-username">@{{ profile.user.username }}</h1>
+    {% if profile.bio %}
+      <p class="profile-bio">{{ profile.bio }}</p>
+    {% else %}
+      <p class="profile-bio">No bio added yet.</p>
+    {% endif %}
+    <a class="profile-edit-button" href="{% url 'project_update_profile' %}">
+      Edit profile
+    </a>
+  </section>
 
   <h2>Saved study spots</h2>
   {% for saved_spot in profile.get_saved_spots %}

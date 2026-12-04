@@ -1,41 +1,91 @@
 {% extends 'project/base.html' %}
 
 {% block content %}
-  <h1>{{ study_spot.name }}</h1>
-  <p>{{ study_spot.address }}</p>
-  <p class="overall-score">
-    <span>Overall score</span>
-    <strong>{{ study_spot.overall_score }}/10</strong>
-  </p>
-  {% if study_spot.image %}
-    <img class="spot-banner" src="{{ study_spot.image }}" alt="{{ study_spot.name }}">
-  {% endif %}
-  {% if study_spot.google_maps_url %}
-    <p><a href="{{ study_spot.google_maps_url }}">View on Google Maps</a></p>
-  {% endif %}
-  {% if study_spot.tags.all %}
-    <h2>Tags</h2>
-    <ul class="tag-list">
-      {% for tag in study_spot.tags.all %}
-        <li class="tag-chip">{{ tag.name }}</li>
-      {% endfor %}
-    </ul>
-  {% endif %}
-  {% if user.is_authenticated %}
-    <a href="{% url 'create_study_spot_rating' study_spot.pk %}">Rate this spot</a>
-  {% endif %}
+  <section class="spot-hero" aria-label="{{ study_spot.name }}">
+    {% if study_spot.image %}
+      <img class="spot-hero-image" src="{{ study_spot.image }}" alt="">
+    {% endif %}
+    <div class="spot-hero-content">
+      <h1 class="spot-hero-title">{{ study_spot.name }}</h1>
+      <p class="overall-score spot-hero-score">
+        <span>Overall score</span>
+        <strong>{{ study_spot.overall_score|floatformat:1 }}/10</strong>
+      </p>
+    </div>
+  </section>
 
-  <h2>User ratings</h2>
-  {% for rating in ratings %}
-    <article>
-      <p>{{ rating.profile.user.username }} rated this spot {{ rating.score }}.</p>
-      {% if user.is_authenticated and user.pk == rating.profile.user_id %}
-        <a href="{% url 'delete_study_spot_rating' study_spot.pk rating.pk %}">
-          Delete your rating
+  {% if user.is_authenticated %}
+    <div class="spot-actions">
+      {% if is_rated %}
+        <span class="spot-action-button spot-action-button-disabled" aria-disabled="true">
+          You've rated this spot
+        </span>
+      {% else %}
+        <a class="spot-action-button" href="{% url 'create_study_spot_rating' study_spot.pk %}">
+          Rate this spot
         </a>
       {% endif %}
-    </article>
-  {% empty %}
-    <p>No ratings yet.</p>
-  {% endfor %}
+      <form class="save-spot-form" method="post" action="{% url 'save_study_spot' study_spot.pk %}">
+        {% csrf_token %}
+        <button class="spot-action-button" type="submit" aria-pressed="{{ is_saved|yesno:'true,false' }}">
+          {% if is_saved %}Saved{% else %}Save spot{% endif %}
+        </button>
+      </form>
+    </div>
+  {% endif %}
+
+  {% if study_spot.tags.all %}
+    <section class="spot-tags" aria-labelledby="spot-tags-heading">
+      <h2 id="spot-tags-heading">Tags</h2>
+      <ul class="tag-list">
+        {% for tag in study_spot.tags.all %}
+          <li class="tag-chip">{{ tag.name }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
+  {% if study_spot.google_maps_url %}
+    <a
+      class="spot-location-link"
+      href="{{ study_spot.google_maps_url }}"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="View {{ study_spot.address }} on Google Maps">
+      <span class="spot-location-copy">
+        <strong>Location</strong>
+        <span>{{ study_spot.address }}</span>
+      </span>
+      <span class="spot-location-hint">Open in Google Maps <span aria-hidden="true">↗</span></span>
+    </a>
+  {% else %}
+    <div class="spot-location-link">
+      <span class="spot-location-copy">
+        <strong>Location</strong>
+        <span>{{ study_spot.address }}</span>
+      </span>
+    </div>
+  {% endif %}
+
+  <section class="user-ratings">
+    <h2>User ratings</h2>
+    <div class="rating-list">
+      {% for rating in ratings %}
+        <article class="rating-row">
+          <div class="rating-summary">
+            <strong>{{ rating.profile.user.username }}</strong>
+            <span>rated this spot</span>
+            <span class="rating-score">{{ rating.score|floatformat:1 }}/10</span>
+          </div>
+          {% if user.is_authenticated and user.pk == rating.profile.user_id %}
+            <a class="rating-delete-button" href="{% url 'delete_study_spot_rating' study_spot.pk rating.pk %}">
+              Delete your rating
+            </a>
+          {% endif %}
+        </article>
+      {% empty %}
+        <p>No ratings yet.</p>
+      {% endfor %}
+    </div>
+  </section>
 {% endblock %}

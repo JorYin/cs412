@@ -31,6 +31,11 @@ class UpdateProfileForm(forms.ModelForm):
 class CreateRatingForm(forms.ModelForm):
     """Collect rating specific fields for new rating"""
 
+    score = forms.FloatField(
+        max_value=10,
+        widget=forms.NumberInput(attrs={"max": "10"}),
+    )
+
     class Meta:
         model = UserRanking
         fields = ["score"]

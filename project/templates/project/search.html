@@ -5,53 +5,79 @@ Description: Search for study spots by name and filter by tags. -->
 {% extends 'project/base.html' %}
 
 {% block content %}
-  <h1>Search Study Spots</h1>
+  <section class="search-page">
+    <h1 class="search-heading">Start your search for study spots!</h1>
 
-  <form method="get" action="{% url 'project_search' %}">
-    <label for="query">Name</label>
-    <input id="query" type="text" name="query" value="{{ query }}" placeholder="Search by cafe name">
+    <form class="search-page-form" method="get" action="{% url 'project_search' %}">
+      <div class="search-bar">
+        <label class="visually-hidden" for="query">Search by study spot name</label>
+        <input
+          id="query"
+          class="search-input"
+          type="text"
+          name="query"
+          value="{{ query }}"
+          placeholder="Search by study spot name">
+        <button
+          class="search-submit"
+          type="submit"
+          aria-label="Search"
+          title="Search"
+          {% if not user.is_authenticated %}disabled{% endif %}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 19V5m-6.5 6.5L12 5l6.5 6.5" />
+          </svg>
+        </button>
+      </div>
 
-    <fieldset>
-      <legend>Tags</legend>
-      {% for tag in tags %}
-        <label>
-          <input
-            type="checkbox"
-            name="tags"
-            value="{{ tag.pk }}"
-          >
-          {{ tag.name }}
-        </label>
-      {% empty %}
-        <p>No tags are available.</p>
-      {% endfor %}
-    </fieldset>
+      {% if not user.is_authenticated %}
+        <p class="search-login-prompt">
+          Please <a href="{% url 'project_login' %}">log in</a> to search for study spots.
+        </p>
+      {% endif %}
 
-    {% if user.is_authenticated %}
-      <button type="submit">Search</button>
-    {% else %}
-      <p>Please <a href="{% url 'project_login' %}">log in</a> to search for study spots.</p>
-      <button type="submit" disabled>Search</button>
-    {% endif %}
-  </form>
+      <fieldset class="search-filters">
+        <legend>Filter by tags</legend>
+        {% for tag in tags %}
+          <label>
+            <input
+              type="checkbox"
+              name="tags"
+              value="{{ tag.pk }}"
+              {% if tag.pk|stringformat:'s' in selected_tags %}checked{% endif %}
+            >
+            {{ tag.name }}
+          </label>
+        {% empty %}
+          <p>No tags are available.</p>
+        {% endfor %}
+      </fieldset>
+    </form>
+  </section>
 
   {% if query or request.GET.tags %}
     <h2>Search results</h2>
     {% for study_spot in object_list %}
-      <article>
-        <h3>
-          <a href="{% url 'study_spot_detail' study_spot.pk %}">
-            {{ study_spot.name }}
-          </a>
-        </h3>
-        <p>{{ study_spot.address }}</p>
-        {% if study_spot.tags.all %}
-          <ul class="tag-list" aria-label="Tags">
-            {% for tag in study_spot.tags.all %}
-              <li class="tag-chip">{{ tag.name }}</li>
-            {% endfor %}
-          </ul>
-        {% endif %}
+      <article class="search-result-card">
+        <div class="search-result-main">
+          <h3>
+            <a href="{% url 'study_spot_detail' study_spot.pk %}">
+              {{ study_spot.name }}
+            </a>
+          </h3>
+          <p>{{ study_spot.address }}</p>
+          {% if study_spot.tags.all %}
+            <ul class="tag-list" aria-label="Tags">
+              {% for tag in study_spot.tags.all %}
+                <li class="tag-chip">{{ tag.name }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        </div>
+        <div class="search-score" aria-label="Overall score: {{ study_spot.overall_score|floatformat:1 }} out of 10">
+          <strong>{{ study_spot.overall_score|floatformat:1 }}</strong>
+          <span>/10</span>
+        </div>
       </article>
     {% empty %}
       <p>No study spots found.</p>
