@@ -222,5 +222,23 @@ class ProfileDetailViewAuth(ProjectLoginRequiredMixin, DetailView):
     return Profile.objects.get(user=self.request.user)
 
 # Update profile
+class UpdateProfileView(ProjectLoginRequiredMixin, UpdateView):
+  """Display and process the form used to update a Profile."""
+  
+  model = Profile
+  form_class = UpdateProfileForm
+  template_name = 'project/update_profile_form.html'
+  
+  def get_object(self):
+    """Return the profile associated with the currently logged-in user."""
+    return Profile.objects.get(user=self.request.user)
+  
+  def form_valid(self, form):
+      """Save a valid profile update."""
+      return super().form_valid(form)
+
+  def get_success_url(self):
+    """Return to the profile page after saving changes."""
+    return reverse('project_profile')
 
 # Leaderboard

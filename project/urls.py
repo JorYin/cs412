@@ -21,6 +21,7 @@ urlpatterns = [
   path('search/', SearchView.as_view(), name='project_search'),
   
   # Profile
+  path('profile/update/', UpdateProfileView.as_view(), name='project_update_profile'),
   path('profile', ProfileDetailViewAuth.as_view(), name='project_profile'),
 
   # Study spots and ratings
