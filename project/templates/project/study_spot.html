@@ -26,7 +26,7 @@
   {% endif %}
 
   <h2>User ratings</h2>
-  {% for rating in study_spot.userranking_set.all %}
+  {% for rating in ratings %}
     <article>
       <p>{{ rating.profile.user.username }} rated this spot {{ rating.score }}.</p>
       {% if user.is_authenticated and user.pk == rating.profile.user_id %}

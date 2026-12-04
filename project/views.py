@@ -133,6 +133,11 @@ class StudySpotDetailView(DetailView):
   model = StudySpot
   template_name = 'project/study_spot.html'
   context_object_name = 'study_spot'
+  
+  def get_context_data(self, **kwargs):
+    context = super().get_context_data(**kwargs)
+    context["ratings"] = UserRanking.objects.filter(study_spot=self.object)
+    return context
 
 # Delete rating
 class DeleteStudySpotRatingView(ProjectLoginRequiredMixin, DeleteView):
