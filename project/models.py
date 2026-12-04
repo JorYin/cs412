@@ -40,7 +40,7 @@ class StudySpot(models.Model):
     address = models.TextField(blank=False)
     google_maps_url = models.TextField(blank=False)
     tags = models.ManyToManyField(Tag, related_name="study_spots", blank=True)
-    overall_score = models.FloatField(default=10.0)
+    overall_score = models.FloatField(default=0.00)
     image = models.URLField(blank=True)
 
     def __str__(self):

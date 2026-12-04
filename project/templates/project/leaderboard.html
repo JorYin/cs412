@@ -1,0 +1,24 @@
+{% extends 'project/base.html' %}
+
+{% block content %}
+  <h1>Top-rated study spots</h1>
+  <p>These are the three highest-rated spots based on user ratings.</p>
+
+  {% for study_spot in top_three %}
+    <article>
+      <h2>
+        <span>{{ forloop.counter }}.</span>
+        <a href="{% url 'study_spot_detail' study_spot.pk %}">
+          {{ study_spot.name }}
+        </a>
+      </h2>
+      <p>{{ study_spot.address }}</p>
+      <p class="overall-score">
+        <span>Overall score</span>
+        <strong>{{ study_spot.overall_score }}/10</strong>
+      </p>
+    </article>
+  {% empty %}
+    <p>No study spots have been rated yet.</p>
+  {% endfor %}
+{% endblock %}

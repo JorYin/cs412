@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect
 
 # Generic Imports
-from django.views.generic import DetailView, ListView, CreateView, UpdateView, DeleteView, TemplateView
+from django.views.generic import DetailView, ListView, CreateView, UpdateView, DeleteView
 from django.urls import reverse
 
 # Data Imports
@@ -12,9 +12,6 @@ from .forms import *
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import login
-from django.contrib.auth import authenticate
-from django.core.exceptions import PermissionDenied
-from django.contrib.auth.models import User
 
 def update_study_spot_score(study_spot):
   """Recalculate a study spot's score from its user ratings."""
@@ -242,3 +239,15 @@ class UpdateProfileView(ProjectLoginRequiredMixin, UpdateView):
     return reverse('project_profile')
 
 # Leaderboard
+class LeaderboardView(ListView):
+  """Show the three highest-rated study spots."""
+  
+  model = StudySpot
+  template_name = 'project/leaderboard.html'
+  
+  def get_context_data(self, **kwargs):
+    context = super().get_context_data(**kwargs)
+    context["top_three"] = StudySpot.objects.filter(
+      userranking__isnull=False
+    ).order_by("-overall_score").distinct()[:3]
+    return context

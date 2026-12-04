@@ -19,6 +19,7 @@ urlpatterns = [
 
   # Search
   path('search/', SearchView.as_view(), name='project_search'),
+  path('leaderboard/', LeaderboardView.as_view(), name='project_leaderboard'),
   
   # Profile
   path('profile/update/', UpdateProfileView.as_view(), name='project_update_profile'),
