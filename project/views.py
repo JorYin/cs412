@@ -91,7 +91,10 @@ class SearchView(ProjectLoginRequiredMixin, ListView):
       return render(
           request,
           'project/search.html',
-          {'tags': Tag.objects.all()}
+          {
+            'tags': Tag.objects.all(),
+            'query': "",
+          }
       )
       
     return super().dispatch(request, *args, **kwargs)
@@ -106,8 +109,8 @@ class SearchView(ProjectLoginRequiredMixin, ListView):
     if query:
       queryset = queryset.filter(name__contains=query)
 
-    if selected_tags:
-      queryset = queryset.filter(tags__in=selected_tags).distinct()
+    for tag_id in selected_tags:
+      queryset = queryset.filter(tags__pk=tag_id)
 
     return queryset
     

@@ -3,20 +3,23 @@
 {% block content %}
   <h1>{{ study_spot.name }}</h1>
   <p>{{ study_spot.address }}</p>
-  <p>Overall score: {{ study_spot.overall_score }}</p>
+  <p class="overall-score">
+    <span>Overall score</span>
+    <strong>{{ study_spot.overall_score }}/10</strong>
+  </p>
   {% if study_spot.image %}
-    <img src="{{ study_spot.image }}" alt="{{ study_spot.name }}">
+    <img class="spot-banner" src="{{ study_spot.image }}" alt="{{ study_spot.name }}">
   {% endif %}
   {% if study_spot.google_maps_url %}
     <p><a href="{{ study_spot.google_maps_url }}">View on Google Maps</a></p>
   {% endif %}
   {% if study_spot.tags.all %}
-    <p>
-      Tags:
+    <h2>Tags</h2>
+    <ul class="tag-list">
       {% for tag in study_spot.tags.all %}
-        {{ tag.name }}{% if not forloop.last %}, {% endif %}
+        <li class="tag-chip">{{ tag.name }}</li>
       {% endfor %}
-    </p>
+    </ul>
   {% endif %}
   {% if user.is_authenticated %}
     <a href="{% url 'create_study_spot_rating' study_spot.pk %}">Rate this spot</a>

@@ -6,13 +6,14 @@ Description: -->
 <html>
     <head>
         <title>Cafe</title>
-        <link rel="stylesheet" href="{% static 'mini_insta_styles.css' %}">
+        <link rel="stylesheet" href="{% static 'project.css' %}">
     </head>
     <body>
-        <h1><a href="{% url 'project_search' %}">Cafe</a></h1>
-        <nav>
+        <header class="site-header">
+            <a class="site-brand" href="{% url 'project_search' %}">Cafe</a>
+            <nav class="site-nav" aria-label="Main navigation">
             {% if user.is_authenticated %}
-                Logged in: {{ user.username }}
+                <span class="nav-user">Logged in: {{ user.username }}</span>
                 <a href="{% url 'project_search' %}">Search</a>
                 <a href="{% url 'project_profile' %}">My Profile</a>
                 <form method="post" action="{% url 'project_logout' %}">
@@ -23,8 +24,11 @@ Description: -->
                 <a href="{% url 'project_login' %}">Login</a>
                 <a href="{% url 'project_create_profile' %}">Create Profile</a>
             {% endif %}
-        </nav>
-        {% block content %}
-        {% endblock %}   
+            </nav>
+        </header>
+        <main class="page-content">
+            {% block content %}
+            {% endblock %}
+        </main>
     </body>
 </html>

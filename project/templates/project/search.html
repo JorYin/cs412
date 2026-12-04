@@ -9,7 +9,7 @@ Description: Search for study spots by name and filter by tags. -->
 
   <form method="get" action="{% url 'project_search' %}">
     <label for="query">Name</label>
-    <input id="query" type="text" name="query" value="{{ query|default:'' }}">
+    <input id="query" type="text" name="query" value="{{ query }}" placeholder="Search by cafe name">
 
     <fieldset>
       <legend>Tags</legend>
@@ -45,14 +45,12 @@ Description: Search for study spots by name and filter by tags. -->
           </a>
         </h3>
         <p>{{ study_spot.address }}</p>
-        <p>Overall score: {{ study_spot.overall_score }}</p>
         {% if study_spot.tags.all %}
-          <p>
-            Tags:
+          <ul class="tag-list" aria-label="Tags">
             {% for tag in study_spot.tags.all %}
-              {{ tag.name }}{% if not forloop.last %}, {% endif %}
+              <li class="tag-chip">{{ tag.name }}</li>
             {% endfor %}
-          </p>
+          </ul>
         {% endif %}
       </article>
     {% empty %}
