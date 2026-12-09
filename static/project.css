@@ -792,6 +792,11 @@ article p:last-child {
   gap: 1rem;
 }
 
+.rating-entry {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
 .rating-summary {
   display: flex;
   align-items: baseline;
@@ -808,8 +813,20 @@ article p:last-child {
   box-shadow: 2px 2px 0 var(--ink);
 }
 
-.rating-delete-button {
+.rating-comment {
+  margin: 0.55rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+.rating-actions {
+  display: flex;
   flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.rating-edit-button,
+.rating-delete-button {
   padding: 0.45rem 0.7rem;
   border: 2px solid var(--ink);
   border-radius: 0.4rem;
@@ -820,6 +837,8 @@ article p:last-child {
   box-shadow: 2px 2px 0 var(--ink);
 }
 
+.rating-edit-button:hover,
+.rating-edit-button:focus-visible,
 .rating-delete-button:hover,
 .rating-delete-button:focus-visible {
   background: #ffe487;
@@ -860,6 +879,47 @@ article p:last-child {
   margin: 0.25rem 0 1.5rem;
   font-size: 1.1rem;
   white-space: pre-line;
+}
+
+.profile-spot-list {
+  display: grid;
+  gap: 0.85rem;
+  margin-bottom: 2rem;
+}
+
+.page-content article.profile-spot-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border: 2px solid var(--ink);
+  border-radius: 0.5rem;
+  background: #fffdf7;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.profile-spot-link {
+  min-width: 0;
+  font-size: 1.05rem;
+  font-weight: 850;
+  overflow-wrap: anywhere;
+}
+
+.profile-spot-rating {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.profile-spot-rating .rating-score {
+  color: var(--ink);
+  white-space: nowrap;
 }
 
 .profile-edit-button {

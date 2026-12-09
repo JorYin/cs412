@@ -1,0 +1,15 @@
+<!-- File: update_study_spot_rating.html
+Author: Jordan Yin (jordany@bu.edu), 12/8/2026
+Description: Provide a form for editing a study-spot rating and comment. -->
+
+{% extends 'project/base.html' %}
+
+{% block content %}
+  <h2>Edit your rating for {{ user_ranking.study_spot.name }}</h2>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Save changes</button>
+  </form>
+  <a class="button-link" href="{% url 'study_spot_detail' user_ranking.study_spot_id %}">Cancel</a>
+{% endblock %}

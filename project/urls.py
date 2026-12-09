@@ -29,5 +29,6 @@ urlpatterns = [
   path('study_spot/<int:pk>/', StudySpotDetailView.as_view(), name='study_spot_detail'),
   path('study_spot/<int:study_spot_pk>/save/', SaveStudySpotView.as_view(), name='save_study_spot'),
   path('study_spot/<int:study_spot_pk>/ratings/create/', CreateStudySpotRatingView.as_view(),name='create_study_spot_rating',),
+  path('study_spot/<int:study_spot_pk>/ratings/<int:pk>/update/', UpdateStudySpotRatingView.as_view(), name='update_study_spot_rating'),
   path('study_spot/<int:study_spot_pk>/ratings/<int:pk>/delete/', DeleteStudySpotRatingView.as_view(), name='delete_study_spot_rating',),
 ]

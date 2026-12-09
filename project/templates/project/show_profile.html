@@ -31,26 +31,37 @@ Description: Display a user's profile, saved study spots, and ratings. -->
     </a>
   </section>
 
-  <h2>Saved study spots</h2>
-  {% for saved_spot in profile.get_saved_spots %}
-    <p>
-      <a href="{% url 'study_spot_detail' saved_spot.study_spot.pk %}">
-        {{ saved_spot.study_spot.name }}
-      </a>
-    </p>
-  {% empty %}
-    <p>You haven't saved any study spots yet.</p>
-  {% endfor %}
+  <section class="profile-collection" aria-labelledby="saved-spots-heading">
+    <h2 id="saved-spots-heading">Saved study spots</h2>
+    <div class="profile-spot-list">
+      {% for saved_spot in profile.get_saved_spots %}
+        <article class="profile-spot-row">
+          <a class="profile-spot-link" href="{% url 'study_spot_detail' saved_spot.study_spot.pk %}">
+            {{ saved_spot.study_spot.name }}
+          </a>
+        </article>
+      {% empty %}
+        <p>You haven't saved any study spots yet.</p>
+      {% endfor %}
+    </div>
+  </section>
 
-  <h2>Your ratings</h2>
-  {% for rating in profile.get_rankings %}
-    <p>
-      <a href="{% url 'study_spot_detail' rating.study_spot.pk %}">
-        {{ rating.study_spot.name }}
-      </a>
-      - Your score: {{ rating.score }}
-    </p>
-  {% empty %}
-    <p>You haven't rated any study spots yet.</p>
-  {% endfor %}
+  <section class="profile-collection" aria-labelledby="ratings-heading">
+    <h2 id="ratings-heading">Your ratings</h2>
+    <div class="profile-spot-list">
+      {% for rating in profile.get_rankings %}
+        <article class="profile-spot-row">
+          <a class="profile-spot-link" href="{% url 'study_spot_detail' rating.study_spot.pk %}">
+            {{ rating.study_spot.name }}
+          </a>
+          <span class="profile-spot-rating">
+            Your score
+            <strong class="rating-score">{{ rating.score|floatformat:1 }}/10</strong>
+          </span>
+        </article>
+      {% empty %}
+        <p>You haven't rated any study spots yet.</p>
+      {% endfor %}
+    </div>
+  </section>
 {% endblock %}

@@ -72,19 +72,34 @@ Description: Display a study spot's details, tags, location, and user ratings. -
   {% endif %}
 
   <section class="user-ratings">
-    <h2>User ratings</h2>
+    <h2>
+      User ratings
+      <span class="rating-count">
+        ({{ rating_count }} {% if rating_count == 1 %}person{% else %}people{% endif %})
+      </span>
+    </h2>
     <div class="rating-list">
       {% for rating in ratings %}
         <article class="rating-row">
-          <div class="rating-summary">
-            <strong>{{ rating.profile.user.username }}</strong>
-            <span>rated this spot</span>
-            <span class="rating-score">{{ rating.score|floatformat:1 }}/10</span>
+          <div class="rating-entry">
+            <div class="rating-summary">
+              <strong>{{ rating.profile.user.username }}</strong>
+              <span>rated this spot</span>
+              <span class="rating-score">{{ rating.score|floatformat:1 }}/10</span>
+            </div>
+            {% if rating.comment %}
+              <p class="rating-comment">{{ rating.comment|linebreaksbr }}</p>
+            {% endif %}
           </div>
           {% if user.is_authenticated and user.pk == rating.profile.user_id %}
-            <a class="rating-delete-button" href="{% url 'delete_study_spot_rating' study_spot.pk rating.pk %}">
-              Delete your rating
-            </a>
+            <div class="rating-actions">
+              <a class="rating-edit-button" href="{% url 'update_study_spot_rating' study_spot.pk rating.pk %}">
+                Edit your rating
+              </a>
+              <a class="rating-delete-button" href="{% url 'delete_study_spot_rating' study_spot.pk rating.pk %}">
+                Delete your rating
+              </a>
+            </div>
           {% endif %}
         </article>
       {% empty %}

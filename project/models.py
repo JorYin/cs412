@@ -54,6 +54,7 @@ class UserRanking(models.Model):
     profile = models.ForeignKey(Profile, on_delete=models.CASCADE)
     study_spot = models.ForeignKey(StudySpot, on_delete=models.CASCADE)
     score = models.FloatField()
+    comment = models.TextField(blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):

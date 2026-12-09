@@ -151,6 +151,8 @@ class StudySpotDetailView(DetailView):
     context = super().get_context_data(**kwargs)
     # The detail page shows all ratings and whether the current user rated or saved this spot.
     context["ratings"] = UserRanking.objects.filter(study_spot=self.object)
+    # Count distinct profiles so duplicate rating rows do not inflate the people count.
+    context["rating_count"] = context["ratings"].values("profile_id").distinct().count()
     context["is_rated"] = False
     
     if self.request.user.is_authenticated:
@@ -247,6 +249,34 @@ class CreateStudySpotRatingView(ProjectLoginRequiredMixin, CreateView):
     response = super().form_valid(form)
     # Refresh the stored aggregate after adding the new rating.
     update_study_spot_score(self.object.study_spot)
+    return response
+
+  def get_success_url(self):
+    return reverse(
+      'study_spot_detail',
+      kwargs={'pk': self.object.study_spot_id},
+    )
+
+# Update rating
+class UpdateStudySpotRatingView(ProjectLoginRequiredMixin, UpdateView):
+  """Edit the current user's score and comment for a study spot."""
+
+  model = UserRanking
+  form_class = UpdateRatingForm
+  template_name = 'project/update_study_spot_rating.html'
+  context_object_name = 'user_ranking'
+
+  def get_queryset(self):
+    # Scope the update route to the rating owner and the spot in the URL.
+    return super().get_queryset().filter(
+      study_spot_id=self.kwargs['study_spot_pk'],
+      profile__user=self.request.user,
+    )
+
+  def form_valid(self, form):
+    study_spot = self.object.study_spot
+    response = super().form_valid(form)
+    update_study_spot_score(study_spot)
     return response
 
   def get_success_url(self):
