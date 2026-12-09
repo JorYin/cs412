@@ -1,3 +1,7 @@
+# File: views.py
+# Author: Jordan Yin (jordany@bu.edu), 12/8/2026
+# Description: Define views for study-spot search, ratings, profiles, and saved spots.
+
 from django.shortcuts import get_object_or_404, render, redirect
 
 # Generic Imports
@@ -22,6 +26,7 @@ def update_study_spot_score(study_spot):
     ).values_list('score', flat=True)
   )
   
+  # Cache the average on the spot because search cards and the leaderboard use it.
   if len(ratings) == 0:
     study_spot.overall_score = 0
   else:
@@ -55,6 +60,7 @@ class CreateProfileView(CreateView):
   
   def form_valid(self, form):
     """Create the User, log them in, and attach them to the Profile."""
+    # Account credentials belong to Django's User model, separate from Profile.
     user_form = UserCreationForm(self.request.POST)
 
     if not user_form.is_valid():
@@ -62,8 +68,10 @@ class CreateProfileView(CreateView):
 
     user = user_form.save()
 
+    # Sign in the new account immediately after registration.
     login(self.request, user, backend='django.contrib.auth.backends.ModelBackend')
 
+    # Link the app-specific profile to the newly created account.
     form.instance.user = user
 
     return super().form_valid(form)
@@ -86,6 +94,7 @@ class SearchView(ProjectLoginRequiredMixin, ListView):
     selected_tags = request.GET.getlist('tags')
 
     if query is None and not selected_tags:
+      # Avoid showing every spot on the initial visit; the landing page shows recent spots.
       return render(
           request,
           'project/search.html',
@@ -93,6 +102,7 @@ class SearchView(ProjectLoginRequiredMixin, ListView):
             'tags': Tag.objects.all(),
             'query': "",
             'selected_tags': [],
+            'recent_spots': StudySpot.objects.order_by('-created_at')[:3],
           }
       )
       
@@ -108,6 +118,7 @@ class SearchView(ProjectLoginRequiredMixin, ListView):
     if query:
       queryset = queryset.filter(name__contains=query)
 
+    # Chaining filters means a result must match every selected tag.
     for tag_id in selected_tags:
       queryset = queryset.filter(tags__pk=tag_id)
 
@@ -123,6 +134,8 @@ class SearchView(ProjectLoginRequiredMixin, ListView):
     context['tags'] = available_tags
     context['query'] = query
     context['selected_tags'] = self.request.GET.getlist('tags')
+    # Recommendations stay independent of the current search filters.
+    context['recent_spots'] = StudySpot.objects.order_by('-created_at')[:3]
 
     return context
   
@@ -136,6 +149,7 @@ class StudySpotDetailView(DetailView):
   
   def get_context_data(self, **kwargs):
     context = super().get_context_data(**kwargs)
+    # The detail page shows all ratings and whether the current user rated or saved this spot.
     context["ratings"] = UserRanking.objects.filter(study_spot=self.object)
     context["is_rated"] = False
     
@@ -168,11 +182,13 @@ class DeleteStudySpotRatingView(ProjectLoginRequiredMixin, DeleteView):
 
     study_spot = StudySpot.objects.get(pk=kwargs['study_spot_pk'])
     if not self.get_queryset().filter(pk=kwargs['pk']).exists():
+      # Keep the delete view scoped to the current user and return mismatches to the spot.
       return redirect('study_spot_detail', pk=study_spot.pk)
 
     return super().dispatch(request, *args, **kwargs)
 
   def get_queryset(self):
+    # Restrict both the spot and owner so users can only delete their own ratings.
     return super().get_queryset().filter(
       study_spot_id=self.kwargs['study_spot_pk'],
       profile__user=self.request.user,
@@ -181,6 +197,7 @@ class DeleteStudySpotRatingView(ProjectLoginRequiredMixin, DeleteView):
   def form_valid(self, form):
     study_spot = self.object.study_spot
     response = super().form_valid(form)
+    # Removing a rating changes the aggregate displayed elsewhere in the app.
     update_study_spot_score(study_spot)
     return response
 
@@ -197,7 +214,6 @@ class CreateStudySpotRatingView(ProjectLoginRequiredMixin, CreateView):
   form_class = CreateRatingForm
   template_name = 'project/create_study_spot_rating.html'
   
-  # Don't want someone to be able to rate more than once
   def dispatch(self, request, *args, **kwargs):
     if not request.user.is_authenticated:
       return redirect('project_login')
@@ -206,7 +222,7 @@ class CreateStudySpotRatingView(ProjectLoginRequiredMixin, CreateView):
     self.study_spot = StudySpot.objects.get(pk=pk)
     self.profile = Profile.objects.get(user=self.request.user)
 
-    # Check if this profile has already rated this study spot
+    # The rating flow is create-only, so redirect users who already have a rating.
     already_rated = UserRanking.objects.filter(
         study_spot=self.study_spot,
         profile=self.profile
@@ -225,9 +241,11 @@ class CreateStudySpotRatingView(ProjectLoginRequiredMixin, CreateView):
 
   def form_valid(self, form):
     pk = self.kwargs['study_spot_pk']
+    # Set the target and owner from the request context, not submitted form fields.
     form.instance.study_spot = StudySpot.objects.get(pk=pk)
     form.instance.profile = Profile.objects.get(user=self.request.user)
     response = super().form_valid(form)
+    # Refresh the stored aggregate after adding the new rating.
     update_study_spot_score(self.object.study_spot)
     return response
 
@@ -249,6 +267,7 @@ class SaveStudySpotView(ProjectLoginRequiredMixin, View):
       study_spot=study_spot,
     )
 
+    # The save button toggles this user's association with the selected spot.
     if saved_spots.exists():
       saved_spots.delete()
     else:
@@ -300,6 +319,7 @@ class LeaderboardView(ListView):
   
   def get_context_data(self, **kwargs):
     context = super().get_context_data(**kwargs)
+    # Exclude unrated spots and deduplicate spots with multiple rating rows.
     context["top_three"] = StudySpot.objects.filter(
       userranking__isnull=False
     ).order_by("-overall_score").distinct()[:3]

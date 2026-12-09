@@ -43,6 +43,10 @@ body {
   text-decoration: none;
 }
 
+.site-brand:hover {
+  color: var(--ink);
+}
+
 .site-nav {
   display: flex;
   align-items: center;
@@ -730,7 +734,7 @@ article p:last-child {
 }
 
 .spot-tags {
-  margin: 0 0 1.5rem;
+  margin: 1.5rem 0 1.5rem;
 }
 
 .spot-tags h2 {
@@ -898,6 +902,20 @@ article p:last-child {
 .page-content th {
   color: var(--ink);
   font-weight: 800;
+}
+
+.page-content .create-profile-fields {
+  border: 0;
+  background: transparent;
+}
+
+.page-content .create-profile-fields th,
+.page-content .create-profile-fields td {
+  border-bottom: 0;
+}
+
+.page-content .create-profile-form > input[type="submit"] {
+  margin-left: 0.5rem;
 }
 
 .leaderboard-podium {

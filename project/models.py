@@ -1,5 +1,5 @@
 # File: models.py
-# Author: Jordan Yin (jordany@bu.edu), 12/1/2026
+# Author: Jordan Yin (jordany@bu.edu), 12/8/2026
 # Description: Database model definitions for final project.
 
 from django.db import models
@@ -42,6 +42,7 @@ class StudySpot(models.Model):
     tags = models.ManyToManyField(Tag, related_name="study_spots", blank=True)
     overall_score = models.FloatField(default=0.00)
     image = models.URLField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         '''Return a string representation of this StudySpot object.'''

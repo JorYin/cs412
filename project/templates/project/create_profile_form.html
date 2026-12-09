@@ -1,13 +1,13 @@
 <!-- File: create_profile_form.html
-Author: Jordan Yin (jordany@bu.edu), 12/2/2026
+Author: Jordan Yin (jordany@bu.edu), 12/8/2026
 Description: Display the account and profile forms used to register a new user. -->
 
 {% extends 'project/base.html' %}
 
 {% block content %}
-<form method='POST'>
+<form class="create-profile-form" method='POST'>
   {% csrf_token %}
-  <table>
+  <table class="create-profile-fields">
     <!-- Display the account fields needed to create the Django User. -->
     {% for field in user_form %}
       <tr>
@@ -30,13 +30,8 @@ Description: Display the account and profile forms used to register a new user. 
       </tr>
     {% endfor %}
 
-    <tr>
-        <td></td>
-        <td>
-            <input type="submit" name="create_profile" value="Create">
-        </td>
-    </tr>
   </table>
+  <input type="submit" name="create_profile" value="Create">
 </form>
 <form action="{% url 'project_search' %}" method="GET">
     <input type="submit" value="Cancel">

@@ -1,5 +1,5 @@
 # File: urls.py
-# Author: Jordan Yin (jordany@bu.edu), 12/2/2026
+# Author: Jordan Yin (jordany@bu.edu), 12/8/2026
 # Description: URL pattern routing configuration mapping URL endpoints to class-based views for the project app.
 
 from django.urls import path

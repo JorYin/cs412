@@ -1,5 +1,5 @@
 # File: forms.py
-# Author: Jordan Yin (jordany@bu.edu), 12/2/2026
+# Author: Jordan Yin (jordany@bu.edu), 12/8/2026
 # Description: Forms for creating and updating user profiles in project.
 
 from django import forms
