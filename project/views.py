@@ -103,6 +103,7 @@ class SearchView(ProjectLoginRequiredMixin, ListView):
             'query': "",
             'selected_tags': [],
             'recent_spots': StudySpot.objects.order_by('-created_at')[:3],
+            'all_spots': StudySpot.objects.order_by('name'),
           }
       )
       
@@ -136,6 +137,7 @@ class SearchView(ProjectLoginRequiredMixin, ListView):
     context['selected_tags'] = self.request.GET.getlist('tags')
     # Recommendations stay independent of the current search filters.
     context['recent_spots'] = StudySpot.objects.order_by('-created_at')[:3]
+    context['all_spots'] = StudySpot.objects.order_by('name')
 
     return context
   

@@ -56,36 +56,44 @@ Description: Search for study spots by name and filter by tags. -->
   </section>
 
   {% if query or request.GET.tags %}
-    <h2>Search results</h2>
-    {% for study_spot in object_list %}
-      <article class="search-result-card">
-        <div class="search-result-main">
-          <h3>
-            <a href="{% url 'study_spot_detail' study_spot.pk %}">
-              {{ study_spot.name }}
-            </a>
-          </h3>
-          <p>{{ study_spot.address }}</p>
-          {% if study_spot.tags.all %}
-            <ul class="tag-list" aria-label="Tags">
-              {% for tag in study_spot.tags.all %}
-                <li class="tag-chip">{{ tag.name }}</li>
-              {% endfor %}
-            </ul>
-          {% endif %}
-        </div>
-        <div class="search-score" aria-label="Overall score: {{ study_spot.overall_score|floatformat:1 }} out of 10">
-          <strong>{{ study_spot.overall_score|floatformat:1 }}</strong>
-          <span>/10</span>
-        </div>
-      </article>
-    {% empty %}
-      <p>No study spots found.</p>
-    {% endfor %}
+    <details class="spot-list-disclosure" aria-labelledby="search-results-heading" open>
+      <summary class="spot-list-summary">
+        <h2 id="search-results-heading">Search results</h2>
+        <span class="spot-list-toggle" aria-hidden="true"></span>
+      </summary>
+      {% for study_spot in object_list %}
+        <article class="search-result-card">
+          <div class="search-result-main">
+            <h3>
+              <a href="{% url 'study_spot_detail' study_spot.pk %}">
+                {{ study_spot.name }}
+              </a>
+            </h3>
+            <p>{{ study_spot.address }}</p>
+            {% if study_spot.tags.all %}
+              <ul class="tag-list" aria-label="Tags">
+                {% for tag in study_spot.tags.all %}
+                  <li class="tag-chip">{{ tag.name }}</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+          <div class="search-score" aria-label="Overall score: {{ study_spot.overall_score|floatformat:1 }} out of 10">
+            <strong>{{ study_spot.overall_score|floatformat:1 }}</strong>
+            <span>/10</span>
+          </div>
+        </article>
+      {% empty %}
+        <p>No study spots found.</p>
+      {% endfor %}
+    </details>
   {% endif %}
 
-  <section class="recent-spots" aria-labelledby="recent-spots-heading">
-    <h2 id="recent-spots-heading">Recently added study spots</h2>
+  <details class="spot-list-disclosure recent-spots" aria-labelledby="recent-spots-heading" open>
+    <summary class="spot-list-summary">
+      <h2 id="recent-spots-heading">Recently added study spots</h2>
+      <span class="spot-list-toggle" aria-hidden="true"></span>
+    </summary>
     {% for study_spot in recent_spots %}
       <article class="search-result-card">
         <div class="search-result-main">
@@ -111,5 +119,37 @@ Description: Search for study spots by name and filter by tags. -->
     {% empty %}
       <p>No study spots have been added yet.</p>
     {% endfor %}
-  </section>
+  </details>
+
+  <details class="spot-list-disclosure all-spots" aria-labelledby="all-spots-heading">
+    <summary class="spot-list-summary">
+      <h2 id="all-spots-heading">All study spots</h2>
+      <span class="spot-list-toggle" aria-hidden="true"></span>
+    </summary>
+    {% for study_spot in all_spots %}
+      <article class="search-result-card">
+        <div class="search-result-main">
+          <h3>
+            <a href="{% url 'study_spot_detail' study_spot.pk %}">
+              {{ study_spot.name }}
+            </a>
+          </h3>
+          <p>{{ study_spot.address }}</p>
+          {% if study_spot.tags.all %}
+            <ul class="tag-list" aria-label="Tags">
+              {% for tag in study_spot.tags.all %}
+                <li class="tag-chip">{{ tag.name }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        </div>
+        <div class="search-score" aria-label="Overall score: {{ study_spot.overall_score|floatformat:1 }} out of 10">
+          <strong>{{ study_spot.overall_score|floatformat:1 }}</strong>
+          <span>/10</span>
+        </div>
+      </article>
+    {% empty %}
+      <p>No study spots have been added yet.</p>
+    {% endfor %}
+  </details>
 {% endblock %}
